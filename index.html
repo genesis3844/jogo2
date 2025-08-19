@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokémon - Versão Acessível</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@latest/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        :root {
+            --font-size-multiplier: 1;
+        }
+        
+        .pokemon-theme {
+            --primary: #FFCC00;
+            --secondary: #3B5CA8;
+            --accent: #E3350D;
+            --text: #333333;
+            --bg: #f8f8f8;
+        }
+        
+        .dark-theme {
+            --primary: #E3350D;
+            --secondary: #1E3D8C;
+            --accent: #FFCC00;
+            --text: #f8f8f8;
+            --bg: #333333;
+        }
+        
+        .high-contrast-theme {
+            --primary: #FFFFFF;
+            --secondary: #000000;
+            --accent: #FFFF00;
+            --text: #000000;
+            --bg: #FFFFFF;
+        }
+        
+        /* Filtros para daltonismo */
+        .protanopia-filter {
+            filter: url(#protanopia);
+        }
+        
+        .deuteranopia-filter {
+            filter: url(#deuteranopia);
+        }
+        
+        .tritanopia-filter {
+            filter: url(#tritanopia);
+        }
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background-color: var(--bg);
+            color: var(--text);
+            transition: all 0.3s ease;
+            font-size: calc(1rem * var(--font-size-multiplier));
+        }
+        
+        .btn {
+            background-color: var(--primary);
+            color: var(--secondary);
+            border: 3px solid var(--secondary);
+            padding: 10px 20px;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: calc(0.8rem * var(--font-size-multiplier));
+        }
+        
+        .btn:hover, .btn:focus {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px var(--accent);
+            outline: 3px solid var(--accent);
+        }
+        
+        .battle-screen {
+            border: 4px solid var(--secondary);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .pokemon-sprite {
+            image-rendering: pixelated;
+            width: 200px;
+            height: 200px;
+        }
+        
+        .health-bar {
+            border: 2px solid #333;
+            position: relative;
+        }
+        
+        .health-bar::after {
+            content: attr(data-hp-text);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            color: #000;
+            font-size: calc(0.7rem * var(--font-size-multiplier));
+            text-shadow: 1px 1px 0 #fff, -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff;
+        }
+        
+        .health-value {
+            transition: width 0.5s ease;
+        }
+        
+        .health-critical {
+            background-color: #ff0000 !important;
+            animation: pulse 1s infinite;
+        }
+        
+        .health-warning {
+            background-color: #ffaa00 !important;
+        }
+        
+        .health-good {
+            background-color: #00ff00 !important;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .battle-log {
+            border: 4px solid var(--primary);
+            font-family: monospace;
+            font-size: calc(0.8rem * var(--font-size-multiplier));
+        }
+        
+        .attack-btn {
+            background-color: var(--accent);
+            color: white;
+        }
+        
+        .accessibility-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg);
+            border: 3px solid var(--secondary);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 100;
+            max-width: 300px;
+        }
+        
+        .accessibility-panel.hidden {
+            display: none;
+        }
+        
+        .accessibility-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 101;
+        }
+        
+        .music-player {
+            margin-bottom: 20px;
+        }
+        
+        .youtube-player {
+            margin-top: 20px;
+            border: none;
+        }
+        
+        /* Padrões visuais para complementar cores */
+        .pattern-stripes {
+            background-image: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 5px,
+                rgba(0,0,0,0.1) 5px,
+                rgba(0,0,0,0.1) 10px
+            );
+        }
+        
+        .pattern-dots {
+            background-image: radial-gradient(circle, rgba(0,0,0,0.1) 1px, transparent 1px);
+            background-size: 10px 10px;
+        }
+        
+        /* Indicadores de status */
+        .status-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 2px solid #000;
+        }
+        
+        .status-good {
+            background-color: #00ff00;
+        }
+        
+        .status-warning {
+            background-color: #ffaa00;
+        }
+        
+        .status-critical {
+            background-color: #ff0000;
+        }
+        
+        /* Melhorias de foco para navegação por teclado */
+        *:focus {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+        
+        /* Texto alternativo para elementos visuais */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+    </style>
+</head>
+<body class="pokemon-theme">
+    <!-- Filtros SVG para daltonismo -->
+    <svg style="position: absolute; width: 0; height: 0;" aria-hidden="true">
+        <defs>
+            <!-- Filtro para Protanopia (dificuldade com vermelho) -->
+            <filter id="protanopia">
+                <feColorMatrix type="matrix" values="0.567 0.433 0 0 0
+                                                     0.558 0.442 0 0 0
+                                                     0 0.242 0.758 0 0
+                                                     0 0 0 1 0"/>
+            </filter>
+            
+            <!-- Filtro para Deuteranopia (dificuldade com verde) -->
+            <filter id="deuteranopia">
+                <feColorMatrix type="matrix" values="0.625 0.375 0 0 0
+                                                     0.7 0.3 0 0 0
+                                                     0 0.3 0.7 0 0
+                                                     0 0 0 1 0"/>
+            </filter>
+            
+            <!-- Filtro para Tritanopia (dificuldade com azul) -->
+            <filter id="tritanopia">
+                <feColorMatrix type="matrix" values="0.95 0.05 0 0 0
+                                                     0 0.433 0.567 0 0
+                                                     0 0.475 0.525 0 0
+                                                     0 0 0 1 0"/>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Botão de acessibilidade -->
+    <button id="accessibility-toggle" class="btn accessibility-toggle" onclick="toggleAccessibilityPanel()" aria-label="Abrir painel de acessibilidade">
+        ♿ ACESSIBILIDADE
+    </button>
+
+    <!-- Painel de acessibilidade -->
+    <div id="accessibility-panel" class="accessibility-panel hidden">
+        <h3 style="margin-bottom: 15px; font-size: calc(1rem * var(--font-size-multiplier));">ACESSIBILIDADE</h3>
+        
+        <!-- Controles de tema -->
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: calc(0.7rem * var(--font-size-multiplier));">TEMA:</label>
+            <select id="theme-select" onchange="changeTheme(this.value)" class="btn" style="width: 100%;">
+                <option value="pokemon-theme">Padrão</option>
+                <option value="dark-theme">Escuro</option>
+                <option value="high-contrast-theme">Alto Contraste</option>
+            </select>
+        </div>
+        
+        <!-- Filtros para daltonismo -->
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: calc(0.7rem * var(--font-size-multiplier));">FILTRO DALTONISMO:</label>
+            <select id="colorblind-filter" onchange="applyColorblindFilter(this.value)" class="btn" style="width: 100%;">
+                <option value="none">Nenhum</option>
+                <option value="protanopia">Protanopia</option>
+                <option value="deuteranopia">Deuteranopia</option>
+                <option value="tritanopia">Tritanopia</option>
+            </select>
+        </div>
+        
+        <!-- Controle de tamanho da fonte -->
+        <div style="margin-bottom: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-size: calc(0.7rem * var(--font-size-multiplier));">TAMANHO DA FONTE:</label>
+            <div style="display: flex; gap: 5px;">
+                <button class="btn" onclick="changeFontSize(-0.1)" style="flex: 1;">A-</button>
+                <button class="btn" onclick="changeFontSize(0.1)" style="flex: 1;">A+</button>
+                <button class="btn" onclick="resetFontSize()" style="flex: 1;">Reset</button>
+            </div>
+        </div>
+        
+        <!-- Atalhos de teclado -->
+        <div style="margin-bottom: 15px;">
+            <h4 style="margin-bottom: 5px; font-size: calc(0.7rem * var(--font-size-multiplier));">ATALHOS:</h4>
+            <p style="font-size: calc(0.6rem * var(--font-size-multiplier)); line-height: 1.4;">
+                1-4: Ataques<br>
+                P: Play/Pause música<br>
+                T: Trocar tema<br>
+                A: Acessibilidade
+            </p>
+        </div>
+        
+        <button class="btn" onclick="toggleAccessibilityPanel()" style="width: 100%;">FECHAR</button>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-6xl mb-4">POKÉMON</h1>
+            <p class="sr-only">Jogo de batalha Pokémon com recursos de acessibilidade</p>
+        </header>
+        
+        <div class="game-container grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <!-- Player Pokémon -->
+            <div class="battle-screen bg-white rounded-lg p-4 text-center" role="region" aria-label="Seu Pokémon">
+                <h3 class="text-lg mb-2">SEU POKÉMON</h3>
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7A7zpLc39btkk7GOY15NpYJvf8ib_BFztqQ&s" alt="Pikachu, seu Pokémon" class="mx-auto mb-2 pokemon-sprite">
+                <div class="health-bar bg-gray-200 h-4 rounded-full mb-2" data-hp-text="100/100" aria-label="Barra de vida do seu Pokémon">
+                    <div class="health-value health-good h-full rounded-full" style="width: 100%" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="flex items-center justify-center">
+                    <span class="status-indicator status-good" aria-label="Status: Saudável"></span>
+                    <p class="text-sm">HP: <span class="current-hp">100</span>/100</p>
+                </div>
+            </div>
+
+            <!-- Enemy Pokémon -->
+            <div class="battle-screen bg-white rounded-lg p-4 text-center" role="region" aria-label="Pokémon Inimigo">
+                <h3 class="text-lg mb-2">POKÉMON INIMIGO</h3>
+                <img src="https://pm1.aminoapps.com/6403/f21be61c82885d0fed7a85a7d87710cfd08440e7_hq.jpg" alt="Charizard, Pokémon inimigo" class="mx-auto mb-2 pokemon-sprite">
+                <div class="health-bar bg-gray-200 h-4 rounded-full mb-2" data-hp-text="100/100" aria-label="Barra de vida do Pokémon inimigo">
+                    <div class="health-value health-good h-full rounded-full" style="width: 100%" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100"></div>
+                </div>
+                <div class="flex items-center justify-center">
+                    <span class="status-indicator status-good" aria-label="Status: Saudável"></span>
+                    <p class="text-sm">HP: <span class="current-hp">100</span>/100</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attack Buttons -->
+        <div class="battle-actions grid grid-cols-2 gap-4 mb-8" role="group" aria-label="Ações de batalha">
+            <button class="btn attack-btn" data-power="20" tabindex="0" accesskey="1" aria-describedby="attack1-desc">
+                ⚡ Choque do Trovão
+                <span id="attack1-desc" class="sr-only">Ataque elétrico com 20 de poder. Pressione 1 para usar.</span>
+            </button>
+            <button class="btn attack-btn" data-power="15" tabindex="0" accesskey="2" aria-describedby="attack2-desc">
+                💨 Investida
+                <span id="attack2-desc" class="sr-only">Ataque físico com 15 de poder. Pressione 2 para usar.</span>
+            </button>
+            <button class="btn attack-btn" data-power="25" tabindex="0" accesskey="3" aria-describedby="attack3-desc">
+                ⚡ Raio
+                <span id="attack3-desc" class="sr-only">Ataque elétrico poderoso com 25 de poder. Pressione 3 para usar.</span>
+            </button>
+            <button class="btn attack-btn" data-power="10" tabindex="0" accesskey="4" aria-describedby="attack4-desc">
+                💫 Ataque Rápido
+                <span id="attack4-desc" class="sr-only">Ataque rápido com 10 de poder. Pressione 4 para usar.</span>
+            </button>
+        </div>
+
+        <!-- Battle Log -->
+        <div class="battle-log bg-white p-4 rounded-lg mb-8 h-32 overflow-y-auto" role="log" aria-label="Log de batalha" aria-live="polite">
+            <p class="text-sm">Um Charizard selvagem apareceu!</p>
+        </div>
+
+        <!-- Music Player -->
+        <div class="music-player bg-white rounded-lg p-4 mb-8" role="region" aria-label="Player de música">
+            <h2 class="text-2xl mb-4">TRILHA SONORA</h2>
+            <audio id="pokemon-theme" src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" loop aria-label="Música tema do Pokémon"></audio>
+            <div class="flex space-x-4 items-center">
+                <button class="btn" onclick="playMusic()" accesskey="p" aria-label="Reproduzir música (Alt+P)">▶️ Play</button>
+                <button class="btn" onclick="pauseMusic()" aria-label="Pausar música">⏸️ Pause</button>
+                <label for="volume-control" class="sr-only">Controle de volume</label>
+                <input id="volume-control" type="range" min="0" max="1" step="0.1" value="0.5" onchange="setVolume(this.value)" class="flex-1" aria-label="Volume da música">
+            </div>
+        </div>
+
+        <!-- YouTube Video Player -->
+        <div class="youtube-player" role="region" aria-label="Vídeo do YouTube">
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/-PlAg8R9TG4?si=Tuzk1MlYt-TKpD94" title="Vídeo tema do Pokémon" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+    </div>
+    
+    <script>
+        // Variáveis do jogo
+        let playerHP = 100;
+        let enemyHP = 100;
+        
+        // Funções de acessibilidade
+        function toggleAccessibilityPanel() {
+            const panel = document.getElementById('accessibility-panel');
+            panel.classList.toggle('hidden');
+        }
+        
+        function changeTheme(theme) {
+            const body = document.body;
+            body.className = theme;
+        }
+        
+        function applyColorblindFilter(filter) {
+            const body = document.body;
+            body.classList.remove('protanopia-filter', 'deuteranopia-filter', 'tritanopia-filter');
+            if (filter !== 'none') {
+                body.classList.add(filter + '-filter');
+            }
+        }
+        
+        function changeFontSize(delta) {
+            const root = document.documentElement;
+            const currentMultiplier = parseFloat(getComputedStyle(root).getPropertyValue('--font-size-multiplier')) || 1;
+            const newMultiplier = Math.max(0.5, Math.min(2, currentMultiplier + delta));
+            root.style.setProperty('--font-size-multiplier', newMultiplier);
+        }
+        
+        function resetFontSize() {
+            document.documentElement.style.setProperty('--font-size-multiplier', 1);
+        }
+        
+        // Funções de música
+        function playMusic() {
+            const audio = document.getElementById('pokemon-theme');
+            audio.play();
+        }
+
+        function pauseMusic() {
+            const audio = document.getElementById('pokemon-theme');
+            audio.pause();
+        }
+
+        function setVolume(value) {
+            const audio = document.getElementById('pokemon-theme');
+            audio.volume = value;
+        }
+        
+        // Função para atualizar status visual da vida
+        function updateHealthStatus(hp, isPlayer) {
+            const healthBars = document.querySelectorAll('.health-value');
+            const statusIndicators = document.querySelectorAll('.status-indicator');
+            const index = isPlayer ? 0 : 1;
+            
+            healthBars[index].classList.remove('health-good', 'health-warning', 'health-critical');
+            statusIndicators[index].classList.remove('status-good', 'status-warning', 'status-critical');
+            
+            if (hp > 60) {
+                healthBars[index].classList.add('health-good');
+                statusIndicators[index].classList.add('status-good');
+            } else if (hp > 30) {
+                healthBars[index].classList.add('health-warning');
+                statusIndicators[index].classList.add('status-warning');
+            } else {
+                healthBars[index].classList.add('health-critical');
+                statusIndicators[index].classList.add('status-critical');
+            }
+        }
+
+        // Manipulador de ataques
+        document.querySelectorAll('.attack-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const damage = parseInt(btn.dataset.power);
+                enemyHP = Math.max(0, enemyHP - damage);
+                updateBattle('Você usou ' + btn.textContent.trim() + '! Causou ' + damage + ' de dano!');
+                
+                // Ataque do inimigo
+                if (enemyHP > 0) {
+                    setTimeout(() => {
+                        const enemyDamage = Math.floor(Math.random() * 15) + 5;
+                        playerHP = Math.max(0, playerHP - enemyDamage);
+                        updateBattle('O inimigo atacou! Você tomou ' + enemyDamage + ' de dano!');
+                        
+                        if (playerHP <= 0) {
+                            updateBattle('Você foi derrotado!');
+                        }
+                    }, 1000);
+                } else {
+                    if (enemyHP <= 0) {
+                        updateBattle('Você venceu!');
+                    }
+                }
+            });
+        });
+        
+        function updateBattle(message) {
+            const log = document.querySelector('.battle-log');
+            log.innerHTML += '<p class="text-sm">' + message + '</p>';
+            log.scrollTop = log.scrollHeight;
+            
+            // Atualizar barras de vida
+            const healthBars = document.querySelectorAll('.health-value');
+            const currentHPs = document.querySelectorAll('.current-hp');
+            const healthBarContainers = document.querySelectorAll('.health-bar');
+            
+            // Player
+            healthBars[0].style.width = playerHP + '%';
+            healthBars[0].setAttribute('aria-valuenow', playerHP);
+            currentHPs[0].textContent = playerHP;
+            healthBarContainers[0].setAttribute('data-hp-text', playerHP + '/100');
+            updateHealthStatus(playerHP, true);
+            
+            // Enemy
+            healthBars[1].style.width = enemyHP + '%';
+            healthBars[1].setAttribute('aria-valuenow', enemyHP);
+            currentHPs[1].textContent = enemyHP;
+            healthBarContainers[1].setAttribute('data-hp-text', enemyHP + '/100');
+            updateHealthStatus(enemyHP, false);
+        }
+        
+        // Atalhos de teclado
+        document.addEventListener('keydown', (e) => {
+            // Prevenir ação padrão apenas para nossos atalhos
+            if (['1', '2', '3', '4', 'p', 'P', 't', 'T', 'a', 'A'].includes(e.key)) {
+                e.preventDefault();
+            }
+            
+            switch(e.key) {
+                case '1':
+                    document.querySelectorAll('.attack-btn')[0].click();
+                    break;
+                case '2':
+                    document.querySelectorAll('.attack-btn')[1].click();
+                    break;
+                case '3':
+                    document.querySelectorAll('.attack-btn')[2].click();
+                    break;
+                case '4':
+                    document.querySelectorAll('.attack-btn')[3].click();
+                    break;
+                case 'p':
+                case 'P':
+                    const audio = document.getElementById('pokemon-theme');
+                    if (audio.paused) {
+                        playMusic();
+                    } else {
+                        pauseMusic();
+                    }
+                    break;
+                case 't':
+                case 'T':
+                    const themeSelect = document.getElementById('theme-select');
+                    const currentIndex = themeSelect.selectedIndex;
+                    const nextIndex = (currentIndex + 1) % themeSelect.options.length;
+                    themeSelect.selectedIndex = nextIndex;
+                    changeTheme(themeSelect.value);
+                    break;
+                case 'a':
+                case 'A':
+                    toggleAccessibilityPanel();
+                    break;
+            }
+        });
+        
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Focar no primeiro botão de ataque para navegação por teclado
+            document.querySelector('.attack-btn').focus();
+        });
+    </script>
+</body>
+</html>
